@@ -14,13 +14,13 @@ mkdir -p "$ARG_CHECKOUT_LOCATION"
 cd "$ARG_CHECKOUT_LOCATION"
 
 __mutex_queue_file=mutex_queue
-__repo_url="https://x-access-token:$ARG_REPO_TOKEN@$ARG_GITHUB_SERVER/$ARG_REPOSITORY"
+__repo_url=$(build_repo_url "$ARG_GITHUB_SERVER" "$ARG_REPOSITORY" "$ARG_REPO_TOKEN")
 __ticket_id="$GITHUB_RUN_ID-$(date +%s)-$(( $RANDOM % 1000 ))-$ARG_TICKET_ID_SUFFIX"
 echo "ticket_id=$__ticket_id" >> $GITHUB_STATE
 
 set_up_repo "$__repo_url"
-enqueue $ARG_BRANCH $__mutex_queue_file $__ticket_id
-wait_for_lock $ARG_BRANCH $__mutex_queue_file $__ticket_id
+enqueue "$ARG_BRANCH" "$__mutex_queue_file" "$__ticket_id"
+wait_for_lock "$ARG_BRANCH" "$__mutex_queue_file" "$__ticket_id"
 
 echo "Lock successfully acquired"
 
